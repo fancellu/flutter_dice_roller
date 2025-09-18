@@ -72,4 +72,4 @@ After building, the web files are in `build/web/`. To deploy:
 
 ## Web demo
 
-[Click here to Preview](https://https://acid.seedhost.eu/seedbod/flutter/dice_roller/)
+[Click here to Preview](https://acid.seedhost.eu/seedbod/flutter/dice_roller/)
