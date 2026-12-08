@@ -59,7 +59,9 @@ To test the web build locally:
 3. Right-click `build/web/index.html` → "Open with Live Server"
 
 ### Deployment
-After building, the web files are in `build/web/`. To deploy:
+This project includes a `vercel.json` configuration for automatic Vercel deployments on push to Git.
+
+For manual/static hosting, the built web files are in `build/web/`:
 1. Copy contents of `build/web/` to your web server or GitHub Pages
 2. For GitHub Pages: commit the `build/web/` contents to a `gh-pages` branch
 3. Enable GitHub Pages in repository settings
@@ -69,8 +71,9 @@ After building, the web files are in `build/web/`. To deploy:
 - `lib/gradient_container.dart` - Reusable gradient background container
 - `lib/dice_roller.dart` - Main dice rolling widget
 - `assets/images/` - Dice image assets
+- `vercel.json` - Vercel build & deployment configuration
 - `build/web/` - Web build output (after `flutter build web`)
 
 ## Web demo
 
-[Click here to Preview](https://acid.seedhost.eu/seedbod/flutter/dice_roller/)
+[Click here to Preview on Vercel](https://flutterdiceroller.vercel.app/)
