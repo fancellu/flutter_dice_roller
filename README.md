@@ -66,7 +66,7 @@ After building, the web files are in `build/web/`. To deploy:
 
 ## Project Structure
 - `lib/main.dart` - App entry point
-- `lib/my_container.dart` - Main container
+- `lib/gradient_container.dart` - Reusable gradient background container
 - `lib/dice_roller.dart` - Main dice rolling widget
 - `assets/images/` - Dice image assets
 - `build/web/` - Web build output (after `flutter build web`)
