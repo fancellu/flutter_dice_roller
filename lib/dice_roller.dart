@@ -13,16 +13,34 @@ class DiceRoller extends StatefulWidget {
   State<DiceRoller> createState() => _DiceRollerState();
 }
 
-class _DiceRollerState extends State<DiceRoller> {
+class _DiceRollerState extends State<DiceRoller>
+    with SingleTickerProviderStateMixin {
   static const _diceFaces = 6;
 
+  late final AnimationController _controller;
+  late final CurvedAnimation _spinAnimation;
   int _currentDiceRoll = 1;
-  int _rollCount = 0;
 
   @override
   void initState() {
     super.initState();
     _currentDiceRoll = _nextRoll();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+      animationBehavior: AnimationBehavior.preserve,
+    );
+    _spinAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _spinAnimation.dispose();
+    _controller.dispose();
+    super.dispose();
   }
 
   int _nextRoll() => (widget._random ?? _defaultRandom).nextInt(_diceFaces) + 1;
@@ -30,8 +48,8 @@ class _DiceRollerState extends State<DiceRoller> {
   void _rollDice() {
     setState(() {
       _currentDiceRoll = _nextRoll();
-      _rollCount++;
     });
+    _controller.forward(from: 0);
   }
 
   @override
@@ -44,10 +62,8 @@ class _DiceRollerState extends State<DiceRoller> {
           child: InkWell(
             onTap: _rollDice,
             borderRadius: BorderRadius.circular(24),
-            child: AnimatedRotation(
-              turns: _rollCount.toDouble(),
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
+            child: RotationTransition(
+              turns: _spinAnimation,
               child: Image.asset(
                 'assets/images/dice-$_currentDiceRoll.png',
                 width: 200,

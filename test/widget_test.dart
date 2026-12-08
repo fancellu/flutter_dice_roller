@@ -38,29 +38,50 @@ void main() {
     var image = tester.widget<Image>(find.byType(Image));
     expect((image.image as AssetImage).assetName, 'assets/images/dice-3.png');
 
-    // First roll: changes face from 3 to 5 and rotates by 1 turn.
+    // First roll: changes face from 3 to 5 and animates a full turn.
     await tester.tap(find.text('Roll the dice'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+
+    final rotation = tester.widget<RotationTransition>(
+      find.ancestor(
+        of: find.byType(Image),
+        matching: find.byType(RotationTransition),
+      ),
+    );
+    expect(rotation.turns.value, greaterThan(0.0));
+    expect(rotation.turns.value, lessThan(1.0));
+
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Dice showing 5'), findsOneWidget);
     image = tester.widget<Image>(find.byType(Image));
     expect((image.image as AssetImage).assetName, 'assets/images/dice-5.png');
+    expect(rotation.turns.value, 1.0);
 
-    var rotation = tester.widget<AnimatedRotation>(
-      find.byType(AnimatedRotation),
-    );
-    expect(rotation.turns, 1.0);
-
-    // Second roll: consecutive duplicate face still increments rotation turns.
+    // Second roll: consecutive duplicate face still triggers a fresh spin.
     await tester.tap(find.text('Roll the dice'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+
+    expect(rotation.turns.value, greaterThan(0.0));
+    expect(rotation.turns.value, lessThan(1.0));
+
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Dice showing 5'), findsOneWidget);
-    rotation = tester.widget<AnimatedRotation>(find.byType(AnimatedRotation));
-    expect(rotation.turns, 2.0);
+    expect(rotation.turns.value, 1.0);
   });
 
-  testWidgets('tapping the dice image rolls and spins it', (tester) async {
+  testWidgets('tapping the dice image rolls and spins even with reduced motion', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
+
     // 0-based: 0 -> dice 1, 5 -> dice 6.
     final fakeRandom = _FakeRandom([0, 5]);
 
@@ -69,16 +90,24 @@ void main() {
     expect(find.bySemanticsLabel('Dice showing 1'), findsOneWidget);
 
     await tester.tap(find.byType(Image));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+
+    final rotation = tester.widget<RotationTransition>(
+      find.ancestor(
+        of: find.byType(Image),
+        matching: find.byType(RotationTransition),
+      ),
+    );
+    expect(rotation.turns.value, greaterThan(0.0));
+    expect(rotation.turns.value, lessThan(1.0));
+
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Dice showing 6'), findsOneWidget);
     final image = tester.widget<Image>(find.byType(Image));
     expect((image.image as AssetImage).assetName, 'assets/images/dice-6.png');
-
-    final rotation = tester.widget<AnimatedRotation>(
-      find.byType(AnimatedRotation),
-    );
-    expect(rotation.turns, 1.0);
+    expect(rotation.turns.value, 1.0);
   });
 
   testWidgets('GradientContainer renders child with vertical gradient', (
